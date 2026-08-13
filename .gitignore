@@ -28,6 +28,7 @@
 # generated
 /supabase/.temp
 /public/rag-cache
+/work/
 
 # misc
 .DS_Store
