@@ -3,6 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "description": "FinMind · 金融经济学AI深度研习平台",
+  "packageManager": "npm@10.8.2",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
