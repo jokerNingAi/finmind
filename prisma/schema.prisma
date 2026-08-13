@@ -1,0 +1,376 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  STUDENT
+  ADMIN
+
+  @@map("user_role")
+}
+
+enum ModuleCategory {
+  MICRO
+  MACRO
+  FINANCE
+
+  @@map("module_category")
+}
+
+enum LearningStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+
+  @@map("learning_status")
+}
+
+enum QuizType {
+  SINGLE
+  MULTIPLE
+  TRUE_FALSE
+  SHORT_ANSWER
+
+  @@map("quiz_type")
+}
+
+enum MasteryStatus {
+  NEW
+  LEARNING
+  REVIEWING
+  MASTERED
+
+  @@map("mastery_status")
+}
+
+enum ProjectStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  SUBMITTED
+  COMPLETED
+
+  @@map("project_status")
+}
+
+enum BookmarkType {
+  KNOWLEDGE
+  FLASHCARD
+  NOTE
+  CHAT
+  PROJECT
+  QUIZ
+
+  @@map("bookmark_type")
+}
+
+enum StudySessionType {
+  POMODORO
+  READING
+  QUIZ
+  FLASHCARD
+  PROJECT
+  EXAM
+  AI_CHAT
+
+  @@map("study_session_type")
+}
+
+model User {
+  id                String            @id @default(uuid()) @map("id")
+  email             String            @unique @map("email")
+  name              String?           @map("name")
+  avatarUrl         String?           @map("avatar_url")
+  role              UserRole          @default(STUDENT) @map("role")
+  createdAt         DateTime          @default(now()) @map("created_at")
+  updatedAt         DateTime          @updatedAt @map("updated_at")
+  learningProgress  LearningProgress[]
+  quizRecords       QuizRecord[]
+  errorBook         ErrorBook[]
+  flashcards        Flashcard[]
+  flashcardReviews  FlashcardReview[]
+  feynmanRecords    FeynmanRecord[]
+  projectProgress   ProjectProgress[]
+  notes             Note[]
+  bookmarks         Bookmark[]
+  studySessions     StudySession[]
+  chatHistory       ChatHistory[]
+  learningPaths     LearningPath[]
+
+  @@map("users")
+}
+
+model LearningProgress {
+  id               String         @id @default(uuid()) @map("id")
+  userId           String         @map("user_id")
+  moduleId         String         @map("module_id")
+  topicId          String?        @map("topic_id")
+  status           LearningStatus @default(NOT_STARTED) @map("status")
+  progress         Int            @default(0) @map("progress")
+  masteryScore     Int            @default(0) @map("mastery_score")
+  totalStudySeconds Int           @default(0) @map("total_study_seconds")
+  lastStudiedAt    DateTime?      @map("last_studied_at")
+  completedAt      DateTime?      @map("completed_at")
+  createdAt        DateTime       @default(now()) @map("created_at")
+  updatedAt        DateTime       @updatedAt @map("updated_at")
+  user             User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, moduleId, topicId])
+  @@index([userId, status])
+  @@map("learning_progress")
+}
+
+model QuizRecord {
+  id             String        @id @default(uuid()) @map("id")
+  userId         String        @map("user_id")
+  quizType       QuizType      @default(SINGLE) @map("quiz_type")
+  moduleId       String?       @map("module_id")
+  title          String        @default("随堂练习") @map("title")
+  score          Int           @default(0) @map("score")
+  totalQuestions Int           @default(0) @map("total_questions")
+  correctCount   Int           @default(0) @map("correct_count")
+  durationSeconds Int          @default(0) @map("duration_seconds")
+  analysis       Json?         @map("analysis")
+  startedAt      DateTime      @default(now()) @map("started_at")
+  completedAt    DateTime?     @map("completed_at")
+  createdAt      DateTime      @default(now()) @map("created_at")
+  user           User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answers        QuizAnswer[]
+
+  @@index([userId, moduleId])
+  @@index([userId, completedAt])
+  @@map("quiz_records")
+}
+
+model QuizAnswer {
+  id            String      @id @default(uuid()) @map("id")
+  quizRecordId  String      @map("quiz_record_id")
+  questionId    String      @map("question_id")
+  questionType  QuizType    @map("question_type")
+  userAnswer    Json        @map("user_answer")
+  correctAnswer Json?       @map("correct_answer")
+  isCorrect     Boolean     @default(false) @map("is_correct")
+  aiScore       Int?        @map("ai_score")
+  aiFeedback    String?     @map("ai_feedback")
+  timeSpentMs   Int         @default(0) @map("time_spent_ms")
+  createdAt     DateTime    @default(now()) @map("created_at")
+  quizRecord    QuizRecord  @relation(fields: [quizRecordId], references: [id], onDelete: Cascade)
+
+  @@index([quizRecordId, isCorrect])
+  @@map("quiz_answers")
+}
+
+model ErrorBook {
+  id              String        @id @default(uuid()) @map("id")
+  userId          String        @map("user_id")
+  quizAnswerId    String?       @unique @map("quiz_answer_id")
+  questionId      String        @map("question_id")
+  moduleId        String?       @map("module_id")
+  topicId         String?       @map("topic_id")
+  questionType    QuizType      @map("question_type")
+  wrongAnswer     Json?         @map("wrong_answer")
+  correctAnswer   Json?         @map("correct_answer")
+  analysis        String?       @map("analysis")
+  masteryStatus   MasteryStatus @default(NEW) @map("mastery_status")
+  reviewCount     Int           @default(0) @map("review_count")
+  lastReviewedAt  DateTime?     @map("last_reviewed_at")
+  nextReviewAt    DateTime?     @map("next_review_at")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, masteryStatus])
+  @@index([userId, moduleId])
+  @@map("error_book")
+}
+
+model Flashcard {
+  id               String             @id @default(uuid()) @map("id")
+  userId           String             @map("user_id")
+  moduleId         String?            @map("module_id")
+  topicId          String?            @map("topic_id")
+  deck             String             @default("默认") @map("deck")
+  front            String             @map("front")
+  back             String             @map("back")
+  hint             String?            @map("hint")
+  source           String?            @map("source")
+  easinessFactor   Float              @default(2.5) @map("easiness_factor")
+  intervalDays     Int                @default(0) @map("interval_days")
+  repetitions      Int                @default(0) @map("repetitions")
+  lapses           Int                @default(0) @map("lapses")
+  nextReviewAt     DateTime           @default(now()) @map("next_review_at")
+  lastReviewedAt   DateTime?          @map("last_reviewed_at")
+  createdAt        DateTime           @default(now()) @map("created_at")
+  updatedAt        DateTime           @updatedAt @map("updated_at")
+  user             User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  reviews          FlashcardReview[]
+
+  @@index([userId, nextReviewAt])
+  @@index([userId, moduleId])
+  @@map("flashcards")
+}
+
+model FlashcardReview {
+  id                 String    @id @default(uuid()) @map("id")
+  flashcardId        String    @map("flashcard_id")
+  userId             String    @map("user_id")
+  quality            Int       @map("quality")
+  responseTimeMs     Int       @default(0) @map("response_time_ms")
+  scheduledInterval  Int       @map("scheduled_interval")
+  reviewedAt         DateTime  @default(now()) @map("reviewed_at")
+  flashcard          Flashcard @relation(fields: [flashcardId], references: [id], onDelete: Cascade)
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, reviewedAt])
+  @@index([flashcardId, reviewedAt])
+  @@map("flashcard_reviews")
+}
+
+model FeynmanRecord {
+  id                  String  @id @default(uuid()) @map("id")
+  userId              String  @map("user_id")
+  moduleId            String? @map("module_id")
+  topicId             String  @map("topic_id")
+  concept             String  @map("concept")
+  userExplanation     String  @map("user_explanation")
+  accuracyScore       Int     @map("accuracy_score")
+  clarityScore        Int     @map("clarity_score")
+  completenessScore   Int     @map("completeness_score")
+  logicScore          Int     @map("logic_score")
+  totalScore          Int     @map("total_score")
+  level               String  @map("level")
+  feedback            Json?   @map("feedback")
+  modelExplanation    String? @map("model_explanation")
+  durationSeconds     Int     @default(0) @map("duration_seconds")
+  createdAt           DateTime @default(now()) @map("created_at")
+  user                User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, topicId])
+  @@index([userId, createdAt])
+  @@map("feynman_records")
+}
+
+model ProjectProgress {
+  id              String        @id @default(uuid()) @map("id")
+  userId          String        @map("user_id")
+  projectId       String        @map("project_id")
+  status          ProjectStatus @default(NOT_STARTED) @map("status")
+  checklist       Json          @default("[]") @map("checklist")
+  workspaceContent String?      @map("workspace_content")
+  submission      String?       @map("submission")
+  score           Int?          @map("score")
+  feedback        Json?         @map("feedback")
+  submittedAt     DateTime?     @map("submitted_at")
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, projectId])
+  @@index([userId, status])
+  @@map("project_progress")
+}
+
+model Note {
+  id           String   @id @default(uuid()) @map("id")
+  userId       String   @map("user_id")
+  title        String   @map("title")
+  content      String   @default("") @map("content")
+  tags         String[] @default([]) @map("tags")
+  moduleId     String?  @map("module_id")
+  topicId      String?  @map("topic_id")
+  backlinks    String[] @default([]) @map("backlinks")
+  isFeynmanNote Boolean @default(false) @map("is_feynman_note")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, updatedAt])
+  @@index([userId, moduleId])
+  @@map("notes")
+}
+
+model Bookmark {
+  id         String       @id @default(uuid()) @map("id")
+  userId     String       @map("user_id")
+  targetType BookmarkType @map("target_type")
+  targetId   String       @map("target_id")
+  title      String       @map("title")
+  moduleId   String?      @map("module_id")
+  createdAt  DateTime     @default(now()) @map("created_at")
+  user       User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, targetType, targetId])
+  @@index([userId, targetType])
+  @@map("bookmarks")
+}
+
+model StudySession {
+  id              String           @id @default(uuid()) @map("id")
+  userId          String           @map("user_id")
+  type            StudySessionType @map("type")
+  moduleId        String?          @map("module_id")
+  topicId         String?          @map("topic_id")
+  durationSeconds Int              @default(0) @map("duration_seconds")
+  startedAt       DateTime         @default(now()) @map("started_at")
+  endedAt         DateTime?        @map("ended_at")
+  metadata        Json?            @map("metadata")
+  user            User             @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, startedAt])
+  @@index([userId, type])
+  @@map("study_sessions")
+}
+
+model ChatHistory {
+  id         String   @id @default(uuid()) @map("id")
+  userId     String   @map("user_id")
+  sessionId  String?  @map("session_id")
+  role       String   @map("role")
+  content    String   @map("content")
+  citations  Json?    @map("citations")
+  sources    Json?    @map("sources")
+  createdAt  DateTime @default(now()) @map("created_at")
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, sessionId, createdAt])
+  @@map("chat_history")
+}
+
+model LearningPath {
+  id          String   @id @default(uuid()) @map("id")
+  userId      String   @map("user_id")
+  title       String   @map("title")
+  pathJson    Json     @map("path_json")
+  basis       Json?    @map("basis")
+  preferences Json?    @map("preferences")
+  weekStart   DateTime @map("week_start")
+  isActive    Boolean  @default(true) @map("is_active")
+  generatedAt DateTime @default(now()) @map("generated_at")
+  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, weekStart])
+  @@map("learning_paths")
+}
+
+model KnowledgeChunk {
+  id          String   @id @default(uuid()) @map("id")
+  content     String   @map("content")
+  embedding   Unsupported("vector(1024)")?
+  sourceBook  String   @map("source_book")
+  chapter     String   @map("chapter")
+  pageRange   String?  @map("page_range")
+  moduleId    Int?     @map("module_id")
+  topic       String?  @map("topic")
+  depthLevel  String   @default("教材") @map("depth_level")
+  chunkIndex  Int      @default(0) @map("chunk_index")
+  metadata    Json?    @map("metadata")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  @@index([sourceBook, chapter])
+  @@index([moduleId, topic, depthLevel])
+  @@map("knowledge_chunks")
+}

@@ -1,0 +1,69 @@
+   ▲ Next.js 15.2.1
+   - Local:        http://localhost:3001
+   - Network:      http://192.168.31.141:3001
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 3.3s
+ ✓ Compiled /middleware in 329ms (202 modules)
+ ○ Compiling /modules/[moduleId]/[topicId] ...
+ ✓ Compiled /modules/[moduleId]/[topicId] in 4.3s (1639 modules)
+ ✓ Compiled in 626ms (756 modules)
+ GET /modules/module-1/micro-01 500 in 6118ms
+ ✓ Compiled in 340ms (756 modules)
+ ✓ Compiled in 221ms (756 modules)
+ ✓ Compiled in 232ms (756 modules)
+ ✓ Compiled in 210ms (756 modules)
+ ✓ Compiled in 222ms (756 modules)
+ ✓ Compiled in 231ms (756 modules)
+ ✓ Compiled in 204ms (756 modules)
+ ✓ Compiled in 204ms (756 modules)
+ ✓ Compiled in 196ms (756 modules)
+ ✓ Compiled in 212ms (756 modules)
+ ✓ Compiled in 192ms (756 modules)
+ ✓ Compiled in 191ms (756 modules)
+ ✓ Compiled in 205ms (756 modules)
+ ✓ Compiled in 197ms (756 modules)
+ ✓ Compiled in 180ms (756 modules)
+ ✓ Compiled in 179ms (756 modules)
+ ✓ Compiled in 173ms (756 modules)
+ ✓ Compiled in 236ms (756 modules)
+ ✓ Compiled in 190ms (756 modules)
+ ✓ Compiled in 193ms (756 modules)
+ ✓ Compiled in 245ms (756 modules)
+ ✓ Compiled in 206ms (756 modules)
+ ✓ Compiled in 212ms (756 modules)
+ ✓ Compiled in 227ms (756 modules)
+ ✓ Compiled in 212ms (756 modules)
+ ✓ Compiled in 236ms (756 modules)
+ ✓ Compiled in 212ms (756 modules)
+ ✓ Compiled in 186ms (756 modules)
+ ✓ Compiled in 177ms (756 modules)
+ ✓ Compiled in 200ms (756 modules)
+ ✓ Compiled in 185ms (756 modules)
+ ✓ Compiled in 189ms (756 modules)
+ ✓ Compiled in 182ms (756 modules)
+ ✓ Compiled in 184ms (756 modules)
+ ✓ Compiled in 188ms (756 modules)
+ ✓ Compiled in 188ms (756 modules)
+ ✓ Compiled in 169ms (756 modules)
+ ✓ Compiled in 172ms (756 modules)
+ ✓ Compiled in 191ms (756 modules)
+ ✓ Compiled in 189ms (756 modules)
+ ✓ Compiled in 185ms (756 modules)
+ ✓ Compiled in 201ms (756 modules)
+ ✓ Compiled in 208ms (756 modules)
+   ▲ Next.js 15.2.1
+   - Local:        http://localhost:3001
+   - Network:      http://192.168.31.141:3001
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 2.7s
+   ▲ Next.js 15.2.1
+   - Local:        http://localhost:3001
+   - Network:      http://192.168.31.141:3001
+   - Environments: .env.local
+
+ ✓ Starting...
+ ✓ Ready in 3.3s
